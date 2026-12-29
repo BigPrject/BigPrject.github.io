@@ -1,0 +1,290 @@
+---
+/**
+ * Two draggable unit vectors, their cosine, and how unusual that cosine would be
+ * for independent random vectors in R^d. Place it inside a `:::figure` block,
+ * which supplies the number, the caption and the separators.
+ *
+ * The script ships only with pages that use this component.
+ */
+const TICKS = [-1, -0.5, 0, 0.5, 1];
+---
+
+<cosine-similarity>
+  <div class="panels">
+    <svg class="plane" viewBox="0 0 340 280" role="group" aria-label="Two unit vectors in the plane">
+      <circle class="hair" cx="170" cy="140" r="110"></circle>
+      <path class="projection" data-drop></path>
+      <path class="component" data-component></path>
+      <path class="hair" data-arc></path>
+      <g class="a"><path data-a-line></path><path class="tip" data-a-tip></path></g>
+      <g class="b"><path data-b-line></path><path class="tip" data-b-tip></path></g>
+      <text class="math" data-theta>θ</text>
+      <text class="math-bold a-label" data-a-label>u</text>
+      <text class="math-bold b-label" data-b-label>v</text>
+      <circle class="handle" r="17" tabindex="0" role="slider" aria-label="Direction of u, in degrees"
+        aria-valuemin="0" aria-valuemax="360" data-a-handle></circle>
+      <circle class="handle" r="17" tabindex="0" role="slider" aria-label="Direction of v, in degrees"
+        aria-valuemin="0" aria-valuemax="360" data-b-handle></circle>
+    </svg>
+    <svg class="density" viewBox="0 0 340 280" role="img"
+      aria-label="Density of the cosine between random unit vectors, with the current value marked">
+      <path class="tail" data-tail></path>
+      <path class="curve" data-curve></path>
+      <path class="axis" d="M20 236H320"></path>
+      {
+        TICKS.map((t) => (
+          <g transform={`translate(${170 + 150 * t} 236)`}>
+            <path class="axis" d="M0 0V4" />
+            <text class="tick" y="18">{String(t).replace('-', '−')}</text>
+          </g>
+        ))
+      }
+      <path class="marker" data-marker></path>
+      <text class="tick" x="170" y="272">cosine similarity</text>
+    </svg>
+  </div>
+  <div class="controls">
+    <output data-cosine></output>
+    <label>
+      <span>dimension <i>d</i> = <b data-d-value></b></span>
+      <input type="range" min="0" max="16" step="1" value="4" data-d />
+    </label>
+    <output data-probability></output>
+  </div>
+</cosine-similarity>
+
+<script>
+  import { relativeDensity, tailProbability } from '../../lib/sphere';
+  import { attrs, draggable, path } from '../../lib/svg';
+
+  const DIMENSIONS = [3, 4, 6, 8, 16, 24, 32, 48, 64, 96, 128, 192, 256, 384, 512, 768, 1024];
+  const CENTRE = [170, 140] as const;
+  const RADIUS = 110;
+  const format = (x: number, digits = 2) => x.toFixed(digits).replace('-', '−');
+
+  /** Scientific notation as HTML for small probabilities, decimals otherwise. */
+  function formatProbability(p: number) {
+    if (p < 1e-12) return '&lt; 10<sup>−12</sup>';
+    if (p >= 0.001) return `= ${p.toFixed(3)}`;
+    const exponent = Math.floor(Math.log10(p));
+    return `≈ ${(p / 10 ** exponent).toFixed(1)} × 10<sup>−${-exponent}</sup>`;
+  }
+
+  class CosineSimilarity extends HTMLElement {
+    #angles = { a: 20, b: 78 }; // degrees anticlockwise from the x axis
+
+    connectedCallback() {
+      const plane = this.querySelector<SVGSVGElement>('.plane')!;
+      for (const name of ['a', 'b'] as const) {
+        const handle = this.#get<SVGElement>(`${name}-handle`);
+        const set = (degrees: number) => {
+          this.#angles[name] = (degrees + 360) % 360;
+          this.#draw();
+        };
+        draggable(plane, handle, (x, y) =>
+          set((Math.atan2(CENTRE[1] - y, x - CENTRE[0]) * 180) / Math.PI),
+        );
+        handle.addEventListener('keydown', (event) => {
+          const step = { ArrowLeft: 2, ArrowUp: 2, ArrowRight: -2, ArrowDown: -2 }[event.key];
+          if (!step) return;
+          event.preventDefault();
+          set(this.#angles[name] + step);
+        });
+      }
+      this.#get('d').addEventListener('input', () => this.#draw());
+      this.#draw();
+    }
+
+    #get<T extends Element = Element>(name: string) {
+      return this.querySelector<T>(`[data-${name}]`)!;
+    }
+
+    #draw() {
+      const at = (degrees: number, r: number): [number, number] => {
+        const radians = (degrees * Math.PI) / 180;
+        return [CENTRE[0] + r * Math.cos(radians), CENTRE[1] - r * Math.sin(radians)];
+      };
+      const { a, b } = this.#angles;
+      const turn = ((b - a + 540) % 360) - 180; // signed angle from u to v
+      const cosine = Math.cos((turn * Math.PI) / 180);
+
+      for (const [name, degrees] of [['a', a], ['b', b]] as const) {
+        const [x, y] = at(degrees, RADIUS);
+        attrs(this.#get(`${name}-line`), { d: path([[...CENTRE], at(degrees, RADIUS - 6)]) });
+        attrs(this.#get(`${name}-tip`), {
+          d: 'M0 0L-10 3.6L-10 -3.6Z',
+          transform: `translate(${x} ${y}) rotate(${-degrees})`,
+        });
+        const [lx, ly] = at(degrees, RADIUS + 16);
+        attrs(this.#get(`${name}-label`), { x: lx, y: ly });
+        attrs(this.#get(`${name}-handle`), { cx: x, cy: y, 'aria-valuenow': Math.round(degrees) });
+      }
+
+      const foot = at(a, RADIUS * cosine);
+      attrs(this.#get('drop'), { d: path([at(b, RADIUS), foot]) });
+      attrs(this.#get('component'), { d: path([[...CENTRE], foot]) });
+      const arc = Array.from({ length: 41 }, (_, i) => at(a + (turn * i) / 40, 26));
+      attrs(this.#get('arc'), { d: path(arc) });
+      const [tx, ty] = at(a + turn / 2, 40);
+      attrs(this.#get('theta'), { x: tx, y: ty });
+
+      const d = DIMENSIONS[Number(this.#get<HTMLInputElement>('d').value)];
+      const point = (t: number): [number, number] => [170 + 150 * t, 236 - 200 * relativeDensity(t, d)];
+      const curve = Array.from({ length: 301 }, (_, i) => point(i / 150 - 1));
+      attrs(this.#get('curve'), { d: path(curve) });
+      const c = Math.abs(cosine);
+      const side = Array.from({ length: 61 }, (_, i) => point(c + ((1 - c) * i) / 60));
+      const right = path([[170 + 150 * c, 236], ...side, [320, 236]]);
+      const mirror = (points: [number, number][]) => points.map(([x, y]): [number, number] => [340 - x, y]);
+      const left = path(mirror([[170 + 150 * c, 236], ...side, [320, 236]]));
+      attrs(this.#get('tail'), { d: `${right}Z${left}Z` });
+      attrs(this.#get('marker'), { d: `M${170 + 150 * cosine} 236V26` });
+
+      this.#get('cosine').innerHTML = `<i>θ</i> = ${Math.round(Math.abs(turn))}°, cos <i>θ</i> = ${format(cosine)}`;
+      this.#get('d-value').textContent = String(d);
+      this.#get('probability').innerHTML =
+        `<span class="bb">P</span>(|cos| ≥ ${format(c)}) ${formatProbability(tailProbability(c, d))}`;
+    }
+  }
+  customElements.define('cosine-similarity', CosineSimilarity);
+</script>
+
+<style>
+  cosine-similarity {
+    display: block;
+    width: 100%;
+    font-family: var(--sans);
+    font-size: 13px;
+  }
+  .panels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+  }
+  svg {
+    flex: 1 1 270px;
+    min-width: 270px; /* or an SVG refuses to be narrower than max-width */
+    max-width: 340px;
+    overflow: visible;
+  }
+  path {
+    fill: none;
+  }
+  .hair,
+  .axis {
+    fill: none;
+    stroke: var(--ink-secondary);
+    stroke-width: 0.9;
+  }
+  circle.hair {
+    stroke: var(--neutral);
+  }
+  .a path {
+    stroke: var(--blue);
+    stroke-width: 2;
+  }
+  .b path {
+    stroke: var(--red);
+    stroke-width: 2;
+  }
+  .a .tip {
+    fill: var(--blue);
+    stroke: none;
+  }
+  .b .tip {
+    fill: var(--red);
+    stroke: none;
+  }
+  .projection {
+    stroke: var(--ink-secondary);
+    stroke-width: 0.9;
+    stroke-dasharray: 4 3;
+  }
+  .component {
+    stroke: var(--ink);
+    stroke-width: 5;
+    stroke-opacity: 0.22;
+  }
+  text {
+    fill: var(--ink-secondary);
+    text-anchor: middle;
+    dominant-baseline: middle;
+  }
+  .math {
+    font: italic 16px KaTeX_Math, var(--sans);
+  }
+  .math-bold {
+    font: 700 17px KaTeX_Main, var(--sans);
+  }
+  .a-label {
+    fill: var(--blue);
+  }
+  .b-label {
+    fill: var(--red);
+  }
+  .handle {
+    fill: transparent;
+    cursor: grab;
+    touch-action: none;
+  }
+  .handle:active {
+    cursor: grabbing;
+  }
+  .handle:hover,
+  .handle:focus-visible {
+    fill: color-mix(in srgb, var(--ink) 8%, transparent);
+    outline: none;
+  }
+  .curve {
+    stroke: var(--ink);
+    stroke-width: 1.6;
+  }
+  .tail {
+    fill: var(--neutral);
+  }
+  .marker {
+    stroke: var(--ink-secondary);
+    stroke-width: 0.9;
+    stroke-dasharray: 4 3;
+  }
+  .tick {
+    font-size: 12px;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 16px;
+    margin-top: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  output {
+    min-width: 11.5em;
+  }
+  output:last-child {
+    min-width: 12em;
+  }
+  .controls :global(i) {
+    font: italic 1.2em KaTeX_Math, var(--sans);
+  }
+  .controls :global(.bb) {
+    font: 1.1em KaTeX_AMS, var(--sans);
+  }
+  .controls :global(sup) {
+    font-size: 0.75em;
+  }
+  b {
+    display: inline-block;
+    min-width: 2.4em;
+    font-weight: 400;
+  }
+  label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  input {
+    width: 120px;
+    accent-color: var(--ink-secondary);
+  }
+</style>

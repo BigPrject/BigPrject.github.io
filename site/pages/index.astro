@@ -1,0 +1,23 @@
+---
+import EntryList from '../components/EntryList.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getEntries, tagPath, tagsOf, url } from '../lib/entries';
+import { site } from '../site';
+
+const entries = await getEntries();
+const tags = tagsOf(entries);
+---
+
+<BaseLayout>
+  <div class="index">
+    <p class="intro">{site.description}</p>
+    <EntryList entries={entries} mixed />
+    {
+      tags.length > 0 && (
+        <p class="topics">
+          Topics: <Fragment set:html={tags.map((tag) => `<a href="${url(tagPath(tag))}">${tag}</a>`).join(', ')} />
+        </p>
+      )
+    }
+  </div>
+</BaseLayout>

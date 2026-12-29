@@ -1,0 +1,22 @@
+---
+import EntryList from '../../components/EntryList.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getEntries, tagPath, tagsOf } from '../../lib/entries';
+
+export async function getStaticPaths() {
+  const entries = await getEntries();
+  return tagsOf(entries).map((tag) => ({
+    params: { tag: tagPath(tag).split('/')[1] },
+    props: { tag, entries: entries.filter((entry) => entry.data.tags.includes(tag)) },
+  }));
+}
+
+const { tag, entries } = Astro.props;
+---
+
+<BaseLayout title={`Topic: ${tag}`}>
+  <div class="index">
+    <h1>Topic: {tag}</h1>
+    <EntryList entries={entries} mixed />
+  </div>
+</BaseLayout>

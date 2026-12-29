@@ -1,0 +1,16 @@
+---
+/** A standing page written in Markdown, such as about.md. */
+import '../styles/article.css';
+import BaseLayout from './BaseLayout.astro';
+
+const { title, description } = Astro.props.frontmatter;
+---
+
+<BaseLayout title={title} description={description}>
+  <article class="article">
+    <header class="article-header">
+      <h1>{title}</h1>
+    </header>
+    <slot />
+  </article>
+</BaseLayout>

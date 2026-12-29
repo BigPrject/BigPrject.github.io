@@ -1,0 +1,19 @@
+{
+  "color": {
+    "paper": "#F2F2EF",
+    "paperDeep": "#E9E9E5",
+    "ink": "#222222",
+    "inkSecondary": "#5C5C59",
+    "neutral": "#C4C4BF",
+    "separator": "#797979",
+    "blue": "#2369A1",
+    "red": "#A9373B",
+    "ochre": "#B07A1C",
+    "violet": "#7A5AA0"
+  },
+  "categorical": ["blue", "red", "ochre", "violet"],
+  "colormap": {
+    "diverging": "vlag",
+    "sequential": "cmc.batlow"
+  }
+}

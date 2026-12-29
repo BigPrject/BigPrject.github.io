@@ -1,0 +1,68 @@
+# Geometry and typography only. Colours come from palette.json, applied by
+# plotting.py, so that Python, CSS and JavaScript share a single source.
+#
+# Figures are drawn at the size they appear on the page: 6.67 in = 640 CSS px.
+# Never save with bbox_inches="tight"; it silently changes that scale.
+
+# --- type
+font.family:            sans-serif
+font.sans-serif:        Helvetica, Arial, Liberation Sans, DejaVu Sans
+font.size:              9.5
+axes.titlesize:         9.5
+axes.labelsize:         9.5
+xtick.labelsize:        8.5
+ytick.labelsize:        8.5
+legend.fontsize:        9
+figure.titlesize:       10
+# Computer Modern, to match KaTeX in the text
+mathtext.fontset:       cm
+axes.unicode_minus:     True
+
+# --- axes
+axes.linewidth:         0.7
+axes.spines.top:        False
+axes.spines.right:      False
+axes.titlelocation:     left
+axes.titlepad:          8
+axes.labelpad:          5
+axes.axisbelow:         True
+axes.grid:              False
+axes.xmargin:           0.02
+axes.formatter.useoffset: False
+xtick.direction:        out
+ytick.direction:        out
+xtick.major.size:       3
+ytick.major.size:       3
+xtick.minor.size:       0
+ytick.minor.size:       0
+xtick.major.width:      0.7
+ytick.major.width:      0.7
+grid.linewidth:         0.5
+
+# --- marks
+lines.linewidth:        1.5
+lines.markersize:       5
+lines.markeredgewidth:  0.8
+lines.solid_capstyle:   round
+patch.linewidth:        0.7
+hatch.linewidth:        0.5
+image.interpolation:    nearest
+
+# --- legend
+legend.frameon:         False
+legend.handlelength:    1.6
+legend.borderaxespad:   0.2
+legend.labelspacing:    0.35
+
+# --- layout and export
+figure.figsize:         6.667, 3.2
+figure.dpi:             96
+figure.constrained_layout.use:    True
+figure.constrained_layout.w_pad:  0.06
+figure.constrained_layout.h_pad:  0.06
+savefig.dpi:            288   # three pixels per CSS pixel
+savefig.transparent:    True
+# Text as outlines: identical on machines without Helvetica, and safe inside <img>
+svg.fonttype:           path
+# Fixed salt, so that regenerating an unchanged figure gives an identical file
+svg.hashsalt:           research-blog

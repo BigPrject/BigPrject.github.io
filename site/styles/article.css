@@ -1,0 +1,266 @@
+/* Entry typography. Every direct child of .article sits in the text column;
+   .wide children may extend to the right, up to --wide. */
+
+.article > * {
+  max-width: var(--measure);
+}
+.article > .wide {
+  max-width: var(--wide);
+}
+
+.article-header {
+  margin-bottom: 22px;
+}
+.lede {
+  margin: 4px 0 0;
+  color: var(--ink-secondary);
+}
+.byline {
+  margin: 6px 0 0;
+}
+.byline > :not(:first-child)::before {
+  content: '·';
+  display: inline-block;
+  margin-inline: 6px;
+}
+
+.article h2 {
+  margin-block: 30px 8px;
+  font-size: 18px;
+}
+.article h3 {
+  margin-block: 22px 6px;
+  font-size: 15px;
+}
+.article h4 {
+  margin-block: 18px 4px;
+  font-weight: 400;
+  text-decoration: underline;
+}
+.article :is(p, ul, ol, dl) {
+  margin-block: 0 12px;
+}
+.article :is(ul, ol) {
+  padding-left: 22px;
+}
+.article li {
+  margin-bottom: 3px;
+}
+.article li > :is(p, ul, ol) {
+  margin-bottom: 4px;
+}
+.article blockquote {
+  margin: 14px 0;
+  padding-left: 14px;
+  border-left: var(--rule);
+  color: var(--ink-secondary);
+}
+.article hr {
+  margin-block: 24px;
+  border: 0;
+  border-top: var(--rule);
+}
+.article img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* --- mathematics ---------------------------------------------------------- */
+
+/* Helvetica has a large x-height (0.52em against Computer Modern's 0.43em).
+   KaTeX's default of 1.21em matches it but makes capitals and digits tower;
+   this lies between matching the x-height and matching the capitals. */
+.article .katex {
+  font-size: 1.12em;
+}
+.article .equation {
+  margin-block: 14px;
+  overflow: auto hidden;
+  scrollbar-width: thin;
+  scroll-margin-top: 30vh;
+}
+.article .katex-display {
+  margin: 0;
+  padding-block: 3px;
+}
+/* Keep a tag clear of the formula when the equation has to scroll. */
+.article .katex-display > .katex > .katex-html {
+  min-width: max-content;
+}
+.article .katex-display > .katex:has(.katex-tag) > .katex-html {
+  padding-inline: 2.4em;
+}
+
+/* --- theorem environments ------------------------------------------------- */
+
+.env {
+  margin-block: 16px;
+  scroll-margin-top: 20vh;
+}
+.env > :last-child {
+  margin-bottom: 0;
+}
+.env:is(.env-theorem, .env-lemma, .env-proposition, .env-corollary, .env-definition) {
+  padding-left: 14px;
+  border-left: var(--rule);
+}
+.env-label {
+  font-weight: 700;
+}
+.env:is(.env-proof, .env-remark, .env-example) .env-head {
+  font-style: italic;
+}
+.env:is(.env-remark, .env-example) .env-label {
+  font-weight: 400;
+}
+.qed {
+  float: right;
+  width: 8px;
+  height: 8px;
+  margin-top: 7px;
+  border: 1px solid var(--ink-secondary);
+}
+
+/* --- figures and tables --------------------------------------------------- */
+
+.float {
+  margin: 24px 0;
+  scroll-margin-top: 20px;
+}
+.float-body {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.float-body > * {
+  flex: 0 1 auto;
+}
+/* On narrow screens figures scroll rather than shrink their labels away. */
+@media (max-width: 600px) {
+  .float-body > img {
+    flex-shrink: 0;
+    width: 540px;
+    max-width: none;
+  }
+  .wide > .float-body > img {
+    width: 720px;
+  }
+}
+.float figcaption {
+  max-width: var(--measure);
+  margin-top: 8px;
+  color: var(--ink-secondary);
+  font-size: var(--small);
+  line-height: 1.45;
+}
+.float figcaption p {
+  margin-bottom: 4px;
+}
+.caption-label,
+.float figcaption strong {
+  color: var(--ink);
+}
+.float-table figcaption {
+  margin: 0 0 6px;
+}
+
+.article table {
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.article > table {
+  margin-block: 16px;
+}
+.article :is(th, td) {
+  padding: 4px 24px 4px 0;
+  text-align: left;
+}
+.article th {
+  border-bottom: 1px solid var(--ink-secondary);
+}
+.article tbody tr:not(:last-child) td {
+  border-bottom: var(--rule);
+}
+
+/* --- code ------------------------------------------------------------------ */
+
+.article code {
+  font-family: var(--mono);
+  font-size: 0.88em;
+}
+.article pre {
+  margin-block: 14px;
+  padding: 10px 12px;
+  overflow-x: auto;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* --- cross-references, notes and bibliography ------------------------------- */
+
+/* References within the page are blue and plain; links that leave it are
+   underlined in the colour of the text. */
+.article .ref,
+.article [id^='citation-'] a,
+.article sup a {
+  color: var(--blue);
+  text-decoration: none;
+}
+.article .ref:hover,
+.article [id^='citation-'] a:hover {
+  text-decoration: underline;
+}
+.article .ref[href*=':'] {
+  white-space: nowrap;
+}
+.article sup {
+  font-size: 0.75em;
+  line-height: 0;
+}
+
+.references,
+.footnotes {
+  color: var(--ink-secondary);
+  font-size: var(--small);
+  line-height: 1.45;
+}
+#references,
+#footnote-label,
+#related {
+  margin-block: 28px 8px;
+  color: var(--ink);
+  font-size: 15px;
+}
+.related ul {
+  padding: 0;
+  list-style: none;
+}
+.csl-entry {
+  margin-bottom: 6px;
+  padding-left: 20px;
+  text-indent: -20px;
+  overflow-wrap: anywhere;
+}
+.article :is(.csl-entry, .footnotes li):target {
+  background: color-mix(in srgb, var(--blue) 10%, transparent);
+}
+
+@media print {
+  body {
+    display: block;
+    margin: 0;
+    font-size: 10pt;
+  }
+  .menu {
+    display: none;
+  }
+  main {
+    border: 0;
+  }
+  .float,
+  .equation {
+    break-inside: avoid;
+  }
+}

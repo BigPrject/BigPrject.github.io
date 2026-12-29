@@ -1,0 +1,27 @@
+---
+import { url } from '../lib/entries';
+import { sections } from '../sections';
+import { site } from '../site';
+
+const links = [
+  { path: 'about/', title: 'About' },
+  ...Object.entries(sections).map(([name, { title }]) => ({ path: `${name}/`, title })),
+];
+const here = Astro.url.pathname.replace(/\/?$/, '/');
+const Title = here === url('') ? 'h1' : 'p';
+---
+
+<nav class="menu" aria-label="Main">
+  <Title class="menu-title"><a href={url('')}>{site.title}</a></Title>
+  <ul>
+    {
+      links.map(({ path, title }) => (
+        <li>
+          <a href={url(path)} aria-current={here === url(path) ? 'page' : here.startsWith(url(path)) ? 'true' : undefined}>
+            {title}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

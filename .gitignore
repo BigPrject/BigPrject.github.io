@@ -1,0 +1,15 @@
+# Unpublished work. This repository is public, so drafts stay on this computer.
+/drafts/
+
+# Working guides, kept on this computer. CLAUDE.md only points to AGENTS.md.
+/AGENTS.md
+/CLAUDE.md
+/STYLE.md
+
+node_modules/
+dist/
+.astro/
+.venv/
+__pycache__/
+.DS_Store
+.env*

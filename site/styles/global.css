@@ -1,0 +1,170 @@
+/* Foundations, menu and indexes. Colours are injected by BaseLayout from
+   research/plotting/palette.json; do not write hex values in stylesheets. */
+
+:root {
+  --sans: Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --measure: 640px; /* text column; WIDTHS["text"] in research/plotting */
+  --wide: 920px; /* .wide figures; WIDTHS["wide"] */
+  --gutter: 20px;
+  --menu: 200px;
+
+  --small: 13px; /* captions, dates, notes, references */
+  --rule: 1px solid var(--neutral);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  padding-block: 20px 60px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 15px/1.5 var(--sans);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-size: 1em;
+  line-height: 1.3;
+}
+h1 {
+  font-size: 21px;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+a:hover {
+  color: var(--red);
+}
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+main {
+  min-width: 0;
+  max-width: calc(var(--wide) + 2 * var(--gutter));
+  padding-inline: var(--gutter);
+}
+
+/* --- menu ----------------------------------------------------------------
+   Beside the page, separated by one line. It is not sticky: it scrolls away, so
+   nothing accompanies the reader through a long article. Wide figures extend to
+   the right only. On small screens it is a line of links above the page. */
+
+.menu {
+  padding: 0 var(--gutter) 24px;
+}
+.menu-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.menu-title a {
+  text-decoration: none;
+}
+.menu ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  margin: 4px 0 0;
+  padding: 0;
+  font-size: 13px;
+  list-style: none;
+}
+.menu [aria-current] {
+  font-weight: 700;
+  text-decoration: none;
+}
+
+@media (min-width: 880px) {
+  body {
+    display: flex;
+    margin-left: max(0px, 0.25 * (100vw - 1150px));
+    padding-block: 50px;
+  }
+  .menu {
+    flex: 0 0 var(--menu);
+    padding: 0 var(--gutter) 0 0;
+    text-align: right;
+  }
+  .menu ul {
+    display: block;
+    margin-top: 10px;
+    font-size: 14px;
+  }
+  .menu li {
+    margin-bottom: 4px;
+  }
+  main {
+    flex: 1;
+    min-height: 200px;
+    border-left: 1.5px solid var(--separator);
+  }
+}
+
+/* --- shared small text ---------------------------------------------------- */
+
+.byline,
+.aside,
+.empty,
+.topics,
+.year time,
+.year li p {
+  color: var(--ink-secondary);
+  font-size: var(--small);
+}
+.aside {
+  margin-left: 3px;
+  white-space: nowrap;
+}
+
+/* --- indexes: home, sections and topics ----------------------------------- */
+
+.index {
+  max-width: var(--measure);
+}
+.intro {
+  margin: 6px 0 0;
+}
+.index > .intro:first-child {
+  margin-top: 0;
+}
+.year h2 {
+  margin: 20px 0 6px;
+}
+.year ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.year li {
+  display: grid;
+  grid-template-columns: 54px 1fr;
+  align-items: baseline;
+  margin-bottom: 5px;
+  line-height: 1.4;
+}
+.year li p {
+  margin: 0 0 3px;
+}
+.empty,
+.topics {
+  margin: 20px 0 0;
+}

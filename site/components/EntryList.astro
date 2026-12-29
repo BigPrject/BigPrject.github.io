@@ -1,0 +1,37 @@
+---
+/** A compact chronological index, grouped by year. */
+import { type Entry, formatDate, isDraft, pathOf, url } from '../lib/entries';
+import { sections } from '../sections';
+
+interface Props {
+  entries: Entry[];
+  /** Name each entry's section, for lists that mix them; otherwise show descriptions. */
+  mixed?: boolean;
+}
+const { entries, mixed = false } = Astro.props;
+const years = Map.groupBy(entries, (entry) => entry.data.date.getUTCFullYear());
+---
+
+{entries.length === 0 && <p class="empty">Nothing here yet.</p>}
+{
+  [...years].map(([year, group]) => (
+    <section class="year">
+      <h2>{year}</h2>
+      <ol>
+        {group.map((entry) => (
+          <li>
+            <time datetime={entry.data.date.toISOString().slice(0, 10)}>
+              {formatDate(entry.data.date, { day: 'numeric', month: 'short' })}
+            </time>
+            <div>
+              <a href={url(`${pathOf(entry)}/`)}>{entry.data.title}</a>
+              {mixed && <>{' '}<span class="aside">{sections[entry.collection].entry}</span></>}
+              {isDraft(entry) && <>{' '}<span class="aside">draft</span></>}
+              {!mixed && entry.data.description && <p>{entry.data.description}</p>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  ))
+}

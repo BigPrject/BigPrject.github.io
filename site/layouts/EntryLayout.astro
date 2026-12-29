@@ -1,0 +1,51 @@
+---
+/** Every entry, whatever its section: the byline says how finished to expect it to be. */
+import '../styles/article.css';
+import { type Entry, formatDate, getRelated, isDraft, pathOf, tagPath, url } from '../lib/entries';
+import { sections } from '../sections';
+import { site } from '../site';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  entry: Entry;
+}
+const { entry } = Astro.props;
+const { title, description, date, updated, tags, source } = entry.data;
+const related = await getRelated(entry);
+---
+
+<BaseLayout title={title} description={description}>
+  <article class="article">
+    <header class="article-header">
+      <h1>{title}</h1>
+      {description && <p class="lede">{description}</p>}
+      <p class="byline">
+        <a href={url(`${entry.collection}/`)}>{sections[entry.collection].entry}</a>
+        {site.author && <span>{site.author}</span>}
+        {source && <a href={source.url}>{source.label}</a>}
+        <span>{formatDate(date)}</span>
+        {updated && <span>updated {formatDate(updated)}</span>}
+        {isDraft(entry) && <span>draft</span>}
+        {tags.length > 0 && (
+          <span set:html={tags.map((tag) => `<a href="${url(tagPath(tag))}">${tag}</a>`).join(', ')} />
+        )}
+      </p>
+    </header>
+    <slot />
+    {
+      related.length > 0 && (
+        <aside class="related" aria-labelledby="related">
+          <h2 id="related">Related</h2>
+          <ul>
+            {related.map((other) => (
+              <li>
+                <a href={url(`${pathOf(other)}/`)}>{other.data.title}</a>
+                {' '}<span class="aside">{sections[other.collection].entry}</span>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )
+    }
+  </article>
+</BaseLayout>

@@ -1,0 +1,40 @@
+{
+  "name": "research-blog",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev --force",
+    "build": "astro build --force",
+    "preview": "astro preview",
+    "check": "astro check",
+    "figures": "uv run site/scripts/figures.py",
+    "new": "node site/scripts/new.mjs",
+    "postinstall": "node site/scripts/ensure-install.mjs",
+    "predev": "node site/scripts/ensure-install.mjs",
+    "prebuild": "node site/scripts/ensure-install.mjs",
+    "precheck": "node site/scripts/ensure-install.mjs"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "node": "^22.24.0",
+    "typescript": "^6.0.3"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.4.0",
+    "@astrojs/mdx": "^8.2.1",
+    "astro": "^7.5.4",
+    "github-slugger": "^2.0.0",
+    "katex": "^0.19.4",
+    "mdast-util-directive": "^3.2.1",
+    "mdast-util-to-string": "^4.0.0",
+    "micromark-extension-directive": "^4.0.0",
+    "rehype-citation": "^2.3.2",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0",
+    "unist-util-visit": "^5.2.0"
+  },
+  "overrides": {
+    "katex": "$katex"
+  }
+}

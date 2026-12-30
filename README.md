@@ -44,7 +44,8 @@ Sections differ in purpose and maturity, not in subject.
 | Projects | `projects` | Implementations, experiments, demonstrations |
 
 If you hesitate between Writing and Research Notes, choose Research Notes. An entry can move
-later. The home page lists everything by date, and all indexes update themselves.
+later. The home page lists everything by date, and all indexes update themselves. A section joins
+the menu when its first entry is published; until then only the development server shows it.
 
 ## Write and publish
 

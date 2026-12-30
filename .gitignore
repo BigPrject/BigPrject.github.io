@@ -13,3 +13,6 @@ dist/
 __pycache__/
 .DS_Store
 .env*
+
+# Other people's sites, saved for reference.
+/reference/

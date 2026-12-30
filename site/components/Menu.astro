@@ -1,11 +1,11 @@
 ---
-import { url } from '../lib/entries';
+import { url, visibleSections } from '../lib/entries';
 import { sections } from '../sections';
 import { site } from '../site';
 
 const links = [
   { path: 'about/', title: 'About' },
-  ...Object.entries(sections).map(([name, { title }]) => ({ path: `${name}/`, title })),
+  ...(await visibleSections()).map((name) => ({ path: `${name}/`, title: sections[name].title })),
 ];
 const here = Astro.url.pathname.replace(/\/?$/, '/');
 const Title = here === url('') ? 'h1' : 'p';

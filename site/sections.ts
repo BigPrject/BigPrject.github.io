@@ -1,7 +1,8 @@
 /**
  * The sections of the archive, in menu order. They differ in purpose and maturity,
- * not in subject; topics are tags. Each key is a folder at the top
- * of the repository and a URL. To add one, add it here, in content.config.ts and as a folder.
+ * not in subject; topics are tags. Each key is a folder at the top of the repository and a
+ * URL. On the live site, a section appears once it has a published entry. To add a section,
+ * add it here, in content.config.ts and as a folder.
  */
 export const sections = {
   writing: {

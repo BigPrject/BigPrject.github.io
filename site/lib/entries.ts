@@ -25,6 +25,13 @@ export async function getEntries(section?: Section): Promise<Entry[]> {
   );
 }
 
+/** The live site has only sections with a published entry; the development server has them all. */
+export async function visibleSections(): Promise<Section[]> {
+  if (import.meta.env.DEV) return sectionNames;
+  const published = new Set((await everything()).map((entry) => entry.collection));
+  return sectionNames.filter((name) => published.has(name));
+}
+
 /** Entries that this one names in `related`, and entries that name it. */
 export async function getRelated(entry: Entry): Promise<Entry[]> {
   const all = await everything();
